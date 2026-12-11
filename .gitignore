@@ -1,0 +1,13 @@
+# BinModem is a separate project, checked out here by the user.
+BinModem/
+
+# Build output and environments
+modem-bridge/target/
+.venv/
+__pycache__/
+*.pyc
+
+# Runtime state: logs, process ids, the gateway's learned host keys
+logs/
+run/
+data/

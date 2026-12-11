@@ -1,0 +1,21 @@
+[package]
+name        = "minitel-modem"
+version     = "0.1.0"
+edition     = "2024"
+# This program links BinModem's crates, which are GPL-3.0-or-later, so it is
+# too. It is a separate program from the Python gateway: the two only talk over
+# a TCP socket.
+license     = "GPL-3.0-or-later"
+description = "Answers SIP calls with BinModem's softmodem and hands each call's data stream to a TCP service"
+
+[dependencies]
+# BinModem, unmodified, checked out next to this folder (see ../README.md).
+modem = { path = "../BinModem/crates/modem" }
+sip   = { path = "../BinModem/crates/sip" }
+
+# Not part of BinModem's workspace.
+[workspace]
+
+[profile.release]
+opt-level = 3
+lto       = "thin"

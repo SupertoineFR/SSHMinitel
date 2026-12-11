@@ -1,0 +1,85 @@
+# Minitel Linux Gateway configuration.
+# Relative paths are relative to this file's folder.
+# Every setting is optional; the values shown are the defaults unless noted.
+
+[listen]
+# Where the softmodem puts each call through to. Keep it on 127.0.0.1 unless
+# the softmodem runs on another machine.
+host = "127.0.0.1"
+port = 2323
+max_sessions = 4
+
+[line]
+# A Minitel sends 7 data bits + even parity. BinModem passes the parity bit
+# through as the top bit, so the gateway strips it on input and adds it on
+# output. Use "none" for a softmodem that frames 7E1 itself.
+parity = "even"
+# true if the softmodem connects as a telnet client (binmodem --answer --bbs).
+# minitel-modem.exe connects raw: leave false.
+telnet = false
+# Output pacing. V.23 sends 1200 bit/s; minitel-modem adds one idle stop bit
+# per character (11 bits), so the line carries about 109 chars/s. Stay just
+# under that, so output does not pile up between here and the modem and
+# Ctrl-C takes effect quickly.
+chars_per_second = 105
+# Switch the Minitel to the teleinformatique standard (80 columns, ASCII,
+# ISO 6429) when the call connects, and back to Videotex when it ends.
+minitel_teleinfo = true
+minitel_restore = true
+# Character set after the switch: "us" selects the American ASCII set (what
+# Fnct+T A does by hand; the French set shows @ [ \ ] { | } ~ as accented
+# letters), "keep" leaves the terminal's own choice.
+minitel_charset = "us"
+
+[login]
+title = "MINITEL LINUX GATEWAY"
+# Seconds of no typing at a prompt, and for the whole login, before hanging up.
+prompt_timeout = 90
+login_timeout = 300
+# Failed attempts (unreachable host, wrong password...) before hanging up.
+max_attempts = 3
+deny_users = ["root"]
+# If not empty, only these networks may be reached. Example:
+# allowed_networks = ["192.168.1.0/24"]
+allowed_networks = []
+ssh_port = 22
+
+[ssh]
+connect_timeout = 15
+auth_timeout = 30
+# The gateway's own known_hosts (OpenSSH format). Created on first use.
+known_hosts = "../data/known_hosts"
+# Terminal types to offer, best first. The first one the remote host has a
+# terminfo entry for is used; the last one is the fallback.
+terms = ["minitel2-80", "minitel1b-80", "vt100"]
+probe_term = true
+cols = 80
+rows = 24
+# Sent as SSH environment requests (the server's AcceptEnv decides). LC_ALL=C
+# keeps program output in plain ASCII, which is all a Minitel can show.
+env = { LC_ALL = "C" }
+# Seconds between SSH keepalives; 0 = off.
+keepalive = 30
+# Hang up after this many seconds without a keystroke; 0 = never.
+idle_timeout = 0
+# SSH channel window in bytes (paramiko's minimum is 32768).
+window_size = 32768
+# On Ctrl-C, discard output that was received but not yet shown.
+flush_on_interrupt = true
+
+[keys]
+# Seconds after a lone ESC before it is taken as the Esc key (the next byte
+# of a sequence takes 133 ms at 75 bit/s).
+esc_timeout = 0.6
+
+# Minitel key -> what the remote shell receives. Notation: \e ESC, \r CR,
+# ^X control-X, ^? DEL, \xNN a byte. These four are the defaults; add more.
+[keys.map]
+"\\eOl" = "^?"   # Correction  -> DEL (erase)
+"\\eOM" = "\\r"  # Envoi       -> Enter
+"\\eOQ" = "^U"   # Annulation  -> kill line
+"\\eOS" = "^L"   # Repetition  -> redraw screen
+
+[log]
+file = "../logs/gateway.log"
+level = "INFO"
